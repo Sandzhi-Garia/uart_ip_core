@@ -1,4 +1,4 @@
-module uart_tx #(parameter DATA_WIDTH = 8)
+module uart_tx #(parameter int DATA_WIDTH = 8)
 (
     input logic clk, reset,
     input logic tx_start,
@@ -16,13 +16,13 @@ typedef enum logic [1:0]{
 
 state_t state, next_state;
 
-logic [DATA_WIDTH-1:0] shift_reg;
+logic [DATA_WIDTH-1:0] shift_reg; //shifts bits to the right
 logic [$clog2(DATA_WIDTH):0] bit_count;
 
 always_ff @(posedge clk or posedge reset) begin
     if(reset) 
         state <= IDLE;
-    else if(baud_tick) begin
+    else if(baud_tick || state == IDLE) begin
         state <= next_state;
     end
 end
@@ -39,15 +39,17 @@ always_comb begin
 end
 
 always_ff @(posedge clk or posedge reset) begin
-    if(reset) begin
+    if (reset)
         bit_count <= 0;
-    end else if(baud_tick) begin
-        if (state == IDLE && tx_start)
-            bit_count <= 0;
-        else if (state == DATA_BITS)
-            bit_count <= bit_count + 1;
-    end
+    else if (state == IDLE)
+        bit_count <= 0;
+    else if (baud_tick && state == DATA_BITS)
+        bit_count <= bit_count + 1;
 end
+
+always_ff @(posedge clk or posedge reset)
+    if (reset) tx_done <= 0;
+    else       tx_done <= (state == STOP_BIT) && baud_tick;
 
 always_ff @(posedge clk or posedge reset) begin
     if(reset) 
@@ -69,6 +71,5 @@ always_comb begin
 end
 
 assign tx_busy = (state != IDLE);
-assign tx_done = (state == STOP_BIT) && baud_tick && (next_state == IDLE);
 
 endmodule 

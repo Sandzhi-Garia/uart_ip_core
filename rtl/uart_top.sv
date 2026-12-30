@@ -49,7 +49,7 @@ module uart_top #(
         .DATA_DEPTH(FIFO_DEPTH)
     ) u_fifo (
         .clk(clk),
-        .reset(reset),
+        .reset(reset || !tx_busy),
         .wr_en(wr_en),
         .rd_en(fifo_rd_en),
         .data_in(data_in),
