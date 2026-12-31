@@ -1,5 +1,5 @@
 module fifo #(parameter int DATA_WIDTH = 8, 
-            parameter int DATA_DEPTH = 8
+            parameter int DATA_DEPTH = 16
 )(
     input logic clk, reset,
     input logic wr_en, rd_en,

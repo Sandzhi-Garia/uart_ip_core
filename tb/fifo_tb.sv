@@ -2,7 +2,7 @@
 
 module fifo_tb;
     parameter int DATA_WIDTH = 8;
-    parameter int FIFO_DEPTH = 16;
+    parameter int DATA_DEPTH = 16;
 
     logic clk, reset;
     logic empty, full;
@@ -11,7 +11,7 @@ module fifo_tb;
 
 fifo #(
     .DATA_WIDTH(DATA_WIDTH),
-    .FIFO_DEPTH(FIFO_DEPTH)
+    .DATA_DEPTH(DATA_DEPTH)
 ) dut (
     .clk(clk),
     .reset(reset),
@@ -62,7 +62,7 @@ initial begin
     if (empty !== 1)
         $error("FIFO should be empty");
 
-    repeat (FIFO_DEPTH+2) begin @(negedge clk); //Write
+    repeat (DATA_DEPTH+2) begin @(negedge clk); //Write
         wr_en = 1;
         data_in = data_in + 8'h11;
         @(negedge clk);
@@ -71,7 +71,7 @@ initial begin
     @(negedge clk);
     if (full !==1 || empty != 0) $error("FIFO should be full");
 
-    repeat (FIFO_DEPTH+2) begin 
+    repeat (DATA_DEPTH+2) begin 
     @(negedge clk); //Read
         rd_en = 1;
     @(negedge clk);

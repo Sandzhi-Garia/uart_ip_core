@@ -1,6 +1,6 @@
 module uart_rx #(
     parameter int DATA_WIDTH = 8,
-    parameter int FIFO_DEPTH = 16,
+    parameter int DATA_DEPTH = 16,
     parameter int OVERSAMPLING = 13,
     parameter int BAUD_RATE = 115_200,
     parameter int CLOCK_FREQ = 27_000_000
